@@ -49,7 +49,7 @@ project/
 │   └── README.md
 ├── .gitignore
 ├── README.md
-└── .env.example (opcional)
+└── .env.example 
 ```
 
 ## Requisitos
@@ -123,12 +123,6 @@ La app quedará disponible en:
 4. El frontend guarda la sesión y carga el dashboard.
 5. El usuario puede crear, editar o eliminar transacciones.
 6. La app calcula ingresos, gastos y ahorro y los muestra en gráficos.
-
-## Notas importantes
-
-- Los archivos `.env` no deben subirse a GitHub.
-- La carpeta `.venv`, `node_modules`, `.next` y la base de datos local tampoco.
-- El Google Client ID debe configurarse por cada despliegue.
 
 ## Estado
 
