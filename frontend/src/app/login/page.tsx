@@ -20,7 +20,7 @@ declare global {
 
 export default function LoginPage() {
   const router = useRouter();
-  const { loginGoogle } = useAuth();
+  const { loginGoogle, loginDemo } = useAuth();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -83,6 +83,19 @@ export default function LoginPage() {
     document.body.appendChild(script);
   }, [handleGoogleLogin]);
 
+  const handleDemoLogin = async () => {
+    try {
+      setLoading(true);
+      setError("");
+      await loginDemo();
+      router.push("/");
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "No se pudo abrir la demo");
+    } finally {
+      setLoading(false);
+    }
+  };
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-950 px-6 py-10">
       <div className="w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900/80 p-8 shadow-2xl shadow-slate-950/40">
@@ -98,10 +111,26 @@ export default function LoginPage() {
           )}
         </div>
 
-        {loading && <p className="text-sm text-slate-300">Entrando...</p>}
+        <div className="mb-5 flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-slate-500">
+          <span className="h-px flex-1 bg-slate-700" />
+          o
+          <span className="h-px flex-1 bg-slate-700" />
+        </div>
+
+        <button
+          type="button"
+          onClick={handleDemoLogin}
+          disabled={loading}
+          className="w-full rounded-full bg-cyan-500 px-4 py-2.5 font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-70"
+        >
+          {loading ? "Entrando..." : "Probar la demo"}
+        </button>
+        <p className="mt-3 text-center text-xs text-slate-400">
+          La demo es compartida: no guardes datos personales en ella.
+        </p>
 
         {error && (
-          <div className="rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+          <div className="mt-4 rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">
             {error}
           </div>
         )}

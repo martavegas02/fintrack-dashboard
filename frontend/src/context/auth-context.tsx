@@ -13,6 +13,7 @@ type AuthContextValue = {
   token: string | null;
   loading: boolean;
   loginGoogle: (credential: string) => Promise<void>;
+  loginDemo: () => Promise<void>;
   logout: () => void;
 };
 
@@ -60,6 +61,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     persistSession(nextUser, data.access_token);
   };
 
+  const loginDemo = async () => {
+    const response = await fetch(`${API_URL}/auth/demo`, { method: "POST" });
+
+    if (!response.ok) {
+      throw new Error("No se pudo abrir la demo");
+    }
+
+    const data = await response.json();
+    persistSession(data.user as User, data.access_token);
+  };
+
   const logout = () => {
     window.localStorage.removeItem("fintrack_token");
     window.localStorage.removeItem("fintrack_user");
@@ -68,7 +80,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, token, loading, loginGoogle, logout }),
+    () => ({ user, token, loading, loginGoogle, loginDemo, logout }),
     [user, token, loading]
   );
 

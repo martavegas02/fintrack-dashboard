@@ -3,7 +3,7 @@ from datetime import datetime, timedelta
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.core.security import hash_password
+from app.core.security import create_access_token, hash_password
 from app.db.database import Base, SessionLocal, engine
 from app.api.routes.auth import router as auth_router
 from app.api.routes.categories import router as categories_router
@@ -51,7 +51,7 @@ Base.metadata.create_all(bind=engine)
 ensure_user_password_hash_is_nullable()
 
 
-def seed_demo_user() -> None:
+def seed_demo_user() -> User:
     db = SessionLocal()
     try:
         user = db.query(User).filter(User.email == "demo@fintrack.app").first()
@@ -86,6 +86,9 @@ def seed_demo_user() -> None:
             ]
             db.add_all(transaction_seed)
             db.commit()
+
+        db.refresh(user)
+        return user
     finally:
         db.close()
 
@@ -109,6 +112,17 @@ app.add_middleware(
 app.include_router(auth_router)
 app.include_router(categories_router)
 app.include_router(transactions_router)
+
+
+@app.post("/auth/demo", tags=["auth"])
+def demo_login():
+    # Vuelve a crear los datos de ejemplo si algún visitante los ha borrado todos.
+    user = seed_demo_user()
+    return {
+        "access_token": create_access_token(user.id),
+        "token_type": "bearer",
+        "user": {"id": user.id, "email": user.email},
+    }
 
 
 @app.get("/health")

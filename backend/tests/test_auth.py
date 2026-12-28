@@ -86,3 +86,19 @@ def test_google_login_success(monkeypatch):
         assert len(categories) > 0
     finally:
         db.close()
+
+
+def test_demo_login_without_password():
+    with TestClient(app) as client:
+        response = client.post("/auth/demo")
+        assert response.status_code == 200
+        payload = response.json()
+        assert payload["user"]["email"] == "demo@fintrack.app"
+
+        transactions = client.get(
+            "/api/transactions",
+            headers={"Authorization": f"Bearer {payload['access_token']}"},
+        )
+
+    assert transactions.status_code == 200
+    assert len(transactions.json()) > 0
