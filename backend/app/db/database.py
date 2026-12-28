@@ -5,7 +5,8 @@ from dotenv import load_dotenv
 
 load_dotenv()
 
-DATABASE_URL = os.getenv("DATABASE_URL")
+# STORAGE_DATABASE_URL es el nombre que crea la integracion de Neon en Vercel.
+DATABASE_URL = os.getenv("DATABASE_URL") or os.getenv("STORAGE_DATABASE_URL")
 if not DATABASE_URL:
     # En Vercel el disco no es persistente, así que SQLite perdería los datos.
     if os.getenv("VERCEL"):
