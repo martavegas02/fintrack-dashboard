@@ -12,7 +12,6 @@ type AuthContextValue = {
   user: User | null;
   token: string | null;
   loading: boolean;
-  login: (email: string, password: string) => Promise<void>;
   loginGoogle: (credential: string) => Promise<void>;
   logout: () => void;
 };
@@ -43,24 +42,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setLoading(false);
   }, []);
 
-  const login = async (email: string, password: string) => {
-    const response = await fetch(`${API_URL}/auth/login`, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/x-www-form-urlencoded",
-      },
-      body: new URLSearchParams({ username: email, password }),
-    });
-
-    if (!response.ok) {
-      throw new Error("Credenciales inválidas");
-    }
-
-    const data = await response.json();
-    const nextUser = { id: 1, email };
-    persistSession(nextUser, data.access_token);
-  };
-
   const loginGoogle = async (credential: string) => {
     const response = await fetch(`${API_URL}/auth/google`, {
       method: "POST",
@@ -87,7 +68,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const value = useMemo<AuthContextValue>(
-    () => ({ user, token, loading, login, loginGoogle, logout }),
+    () => ({ user, token, loading, loginGoogle, logout }),
     [user, token, loading]
   );
 

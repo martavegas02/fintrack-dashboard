@@ -1,6 +1,6 @@
 "use client";
 
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/context/auth-context";
 
@@ -20,9 +20,7 @@ declare global {
 
 export default function LoginPage() {
   const router = useRouter();
-  const { login, loginGoogle } = useAuth();
-  const [email, setEmail] = useState("demo@fintrack.app");
-  const [password, setPassword] = useState("password123");
+  const { loginGoogle } = useAuth();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -85,21 +83,6 @@ export default function LoginPage() {
     document.body.appendChild(script);
   }, [handleGoogleLogin]);
 
-  const handleSubmit = async (event: FormEvent) => {
-    event.preventDefault();
-    setLoading(true);
-    setError("");
-
-    try {
-      await login(email, password);
-      router.push("/");
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "No se pudo iniciar sesión");
-    } finally {
-      setLoading(false);
-    }
-  };
-
   return (
     <main className="flex min-h-screen items-center justify-center bg-slate-950 px-6 py-10">
       <div className="w-full max-w-md rounded-3xl border border-slate-800 bg-slate-900/80 p-8 shadow-2xl shadow-slate-950/40">
@@ -115,57 +98,13 @@ export default function LoginPage() {
           )}
         </div>
 
-        <div className="mb-4 flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-slate-500">
-          <span className="h-px flex-1 bg-slate-700" />
-          o
-          <span className="h-px flex-1 bg-slate-700" />
-        </div>
+        {loading && <p className="text-sm text-slate-300">Entrando...</p>}
 
-        <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="mb-2 block text-sm text-slate-300">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none ring-0 transition focus:border-cyan-500"
-              placeholder="tu@correo.com"
-              required
-            />
+        {error && (
+          <div className="rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">
+            {error}
           </div>
-
-          <div>
-            <label className="mb-2 block text-sm text-slate-300">Contraseña</label>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-slate-100 outline-none ring-0 transition focus:border-cyan-500"
-              placeholder="••••••••"
-              required
-            />
-          </div>
-
-          {error && (
-            <div className="rounded-xl border border-red-500/40 bg-red-500/10 px-3 py-2 text-sm text-red-300">
-              {error}
-            </div>
-          )}
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full rounded-xl bg-cyan-500 px-4 py-3 font-semibold text-slate-950 transition hover:bg-cyan-400 disabled:cursor-not-allowed disabled:opacity-70"
-          >
-            {loading ? "Entrando..." : "Entrar"}
-          </button>
-        </form>
-
-        <div className="mt-6 rounded-xl border border-slate-800 bg-slate-950/70 p-3 text-sm text-slate-300">
-          Usuario de prueba: <span className="font-medium text-cyan-300">demo@fintrack.app</span>
-          <br />
-          Contraseña: <span className="font-medium text-cyan-300">password123</span>
-        </div>
+        )}
       </div>
     </main>
   );
