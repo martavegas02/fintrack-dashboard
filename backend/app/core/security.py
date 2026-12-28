@@ -2,9 +2,17 @@ from datetime import datetime, timedelta
 from typing import Any
 from jose import jwt
 from passlib.context import CryptContext
+from dotenv import load_dotenv
 import os
 
-SECRET_KEY = os.getenv("SECRET_KEY", "changeme-super-secret-key")
+load_dotenv()
+
+SECRET_KEY = os.getenv("SECRET_KEY")
+if not SECRET_KEY:
+    # Con la clave por defecto cualquiera podría falsificar sesiones.
+    if os.getenv("VERCEL"):
+        raise RuntimeError("SECRET_KEY must be set in production")
+    SECRET_KEY = "changeme-super-secret-key"
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60 * 24
 
